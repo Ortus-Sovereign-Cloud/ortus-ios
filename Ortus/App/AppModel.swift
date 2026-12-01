@@ -9,6 +9,8 @@ final class AppModel: ObservableObject {
 
     @Published var stage: Stage = .join
     @Published var me: Me?
+    /// The apps switched on (tasks, approvals and records start off).
+    @Published var appsOn: Set<String> = []
     @Published var error: String?
     @Published var busy = false
     /// The open tab (a notification's tap chooses it).
@@ -93,6 +95,7 @@ final class AppModel: ObservableObject {
         do { me = try await client.call("GET", "/me") } catch let e as APIError where e.status == 401 {
             ended()
         } catch {}
+        if let on: AppsOn = try? await client.call("GET", "/apps") { appsOn = on.ids }
     }
 
     /// What to tell the person about a failure, in their language: the

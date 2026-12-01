@@ -5,6 +5,13 @@ import FoundationNetworking
 #endif
 
 final class EncodingTests: XCTestCase {
+    func testTheAppsSwitchedOn() throws {
+        let body = #"{"apps":[{"id":"mail","group":"work","path":"/mail","today":true},{"id":"chat","group":"work","path":"/chat","today":false}]}"#
+        let on = try JSONDecoder().decode(AppsOn.self, from: Data(body.utf8))
+        XCTAssertEqual(["mail", "chat"], on.ids)
+        XCTAssertTrue(on.ids.isDisjoint(with: ["tasks", "approvals"]))
+    }
+
     func testTheCameraIsNeverTheScreen() throws {
         let body = #"{"id":"c","room":"r","sessions":[{"session":"s1","user":"u1"},{"session":"s2","user":"u2","screen":"2"}],"people":{}}"#
         let call = try JSONDecoder().decode(CallInfo.self, from: Data(body.utf8))

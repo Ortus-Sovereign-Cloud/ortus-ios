@@ -1,6 +1,13 @@
 import Foundation
 
 /// The signed-in person (GET /me), and the session token when signing in.
+/// The apps switched on in this installation (`GET /apps`).
+public struct AppsOn: Decodable, Equatable {
+    public struct App: Decodable, Equatable { public let id: String }
+    public let apps: [App]
+    public var ids: Set<String> { Set(apps.map(\.id)) }
+}
+
 public struct Me: Decodable, Equatable {
     public let id: String
     public let email: String

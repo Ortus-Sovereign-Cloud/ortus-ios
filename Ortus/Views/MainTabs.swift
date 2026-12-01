@@ -69,7 +69,10 @@ struct MoreView: View {
                     }
                 }
                 Section {
-                    NavigationLink { ForYouView() } label: { Label("foryou.title", systemImage: "checkmark.seal") }.accessibilityIdentifier("foryou")
+                    // Tasks and approvals are switched off unless the installation turned them on.
+                    if !model.appsOn.isDisjoint(with: ["tasks", "approvals"]) {
+                        NavigationLink { ForYouView() } label: { Label("foryou.title", systemImage: "checkmark.seal") }.accessibilityIdentifier("foryou")
+                    }
                     NavigationLink { NotificationsView() } label: { Label("notify.title", systemImage: "bell") }
                     NavigationLink { SearchView() } label: { Label("search.title", systemImage: "magnifyingglass") }
                     if model.me?.role == "admin" || model.me?.role == "owner" {
