@@ -95,6 +95,12 @@ final class AppModel: ObservableObject {
         do { me = try await client.call("GET", "/me") } catch let e as APIError where e.status == 401 {
             ended()
         } catch {}
+        await loadAppsOn()
+    }
+
+    /// Which apps are switched on (asked again whenever More opens).
+    func loadAppsOn() async {
+        guard let client, client.token != nil else { return }
         if let on: AppsOn = try? await client.call("GET", "/apps") { appsOn = on.ids }
     }
 

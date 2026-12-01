@@ -85,6 +85,7 @@ struct MoreView: View {
             }
             .navigationTitle("tab.more")
             .topBar()
+            .task { await model.loadAppsOn() }
         }
     }
 }
