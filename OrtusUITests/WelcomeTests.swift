@@ -47,24 +47,37 @@ final class WelcomeTests: XCTestCase {
         for _ in 0..<80 where unread() == 0 { usleep(250_000) }
         XCTAssertGreaterThan(unread(), 0, "a number on the bell")
         attach(app, "u6-bell")
-        // Search from the top bar; a result opens what it found.
+        // Search from the top bar, full screen; a result opens what it found.
         app.buttons["search"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        let words = app.searchFields.firstMatch
+        let words = app.textFields["searchField"]
         XCTAssertTrue(words.waitForExistence(timeout: 10), "the search field")
         words.tap()
         words.typeText("gauge\n")
         let hit = app.descendants(matching: .any)["hit-mail"].firstMatch
         XCTAssertTrue(hit.waitForExistence(timeout: 20), "a mail result; screen:\n\(app.debugDescription)")
         attach(app, "u6-search")
+        // The kind chips: People has no mail; Mail has it again.
+        XCTAssertTrue(app.buttons["kind-all"].isSelected)
+        app.buttons["kind-people"].tap()
+        XCTAssertTrue(app.buttons["kind-people"].isSelected)
+        XCTAssertFalse(hit.waitForExistence(timeout: 2), "mail under People")
+        app.buttons["kind-mail"].tap()
+        XCTAssertTrue(hit.waitForExistence(timeout: 10), "mail under Mail")
+        attach(app, "u6-search-mail")
         hit.tap()
         XCTAssertTrue(app.textFields["reply"].waitForExistence(timeout: 10), "the thread opened")
         XCTAssertTrue(app.staticTexts["Anna Kowalska"].exists)
         attach(app, "u6-search-thread")
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        // While the search field is active it hides the bar with Close.
+        // The words cleared: the recent searches, kept on the phone.
+        let clear = app.buttons["Clear"].firstMatch
+        XCTAssertTrue(words.waitForExistence(timeout: 10), "back in search")
+        if clear.waitForExistence(timeout: 5) { clear.tap() }
+        let recent = app.buttons.matching(NSPredicate(format: "identifier == 'recentSearch' AND label == 'gauge'")).firstMatch
+        XCTAssertTrue(recent.waitForExistence(timeout: 10), "gauge among the recent searches; screen:\n\(app.debugDescription)")
+        attach(app, "u6-search-recent")
         let close = app.buttons["closeSheet"]
-        if !close.waitForExistence(timeout: 5), app.buttons["Cancel"].exists { app.buttons["Cancel"].tap() }
-        XCTAssertTrue(close.waitForExistence(timeout: 10), "Close; screen:\n\(app.debugDescription)")
+        XCTAssertTrue(close.waitForExistence(timeout: 10), "Cancel; screen:\n\(app.debugDescription)")
         close.tap()
         // The bell opens the notifications; once read, its number goes.
         bell.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
@@ -87,8 +100,20 @@ final class WelcomeTests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars["More"].waitForExistence(timeout: 10), "back in More")
 
-        // Her inbox: Anna's mail; the thread; a quick reply goes out.
+        // The Mail tab opens on Needs you: the flood plan Taras sent her to sign.
         app.buttons["tab-mail"].tap()
+        let needsYou = app.buttons["needsYou"]
+        XCTAssertTrue(needsYou.waitForExistence(timeout: 20), "the Needs you pill")
+        XCTAssertTrue(needsYou.isSelected, "Needs you first")
+        let toSign = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Sign: Flood response plan 2026'")).firstMatch
+        XCTAssertTrue(toSign.waitForExistence(timeout: 20), "the plan to sign; screen:\n\(app.debugDescription)")
+        XCTAssertTrue(needsYou.label.hasPrefix("Needs you · "), needsYou.label)
+        XCTAssertFalse(needsYou.label.hasSuffix(" 0"), "a count of none: \(needsYou.label)")
+        attach(app, "needs-you")
+
+        // Everything: her inbox, Anna's mail; the thread; a quick reply goes out.
+        app.buttons["everything"].tap()
+        XCTAssertTrue(app.buttons["everything"].isSelected)
         // The inbox's tabs in words, not their keys.
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Important'")).firstMatch.waitForExistence(timeout: 20), "the Important tab")
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'inbox.'")).firstMatch.exists, "a tab shows its key")
@@ -230,30 +255,130 @@ final class WelcomeTests: XCTestCase {
                       app.staticTexts["error"].exists ? app.staticTexts["error"].label : "not signed in; screen:\n\(app.debugDescription)")
         attach(app, "phone-link")
 
-        // A channel's call opens in the app (the web call page, signed in).
-        var room = URLRequest(url: URL(string: env["ORTUS_SERVER"]! + "/api/v1/chat/rooms")!)
-        room.httpMethod = "POST"
-        room.httpBody = Data(#"{"kind":"channel","name":"phone-calls"}"#.utf8)
-        room.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        room.setValue("ortus", forHTTPHeaderField: "X-Requested-With")
-        room.setValue("Bearer \(env["ORTUS_OWNER_SESSION"]!)", forHTTPHeaderField: "Authorization")
-        let made = DispatchSemaphore(value: 0)
-        URLSession.shared.dataTask(with: room) { _, _, _ in made.signal() }.resume()
-        made.wait()
+        // A channel (its call opens in the app), with a picture in it from
+        // the owner's Drive; an event with a call in half an hour.
+        let owner = env["ORTUS_OWNER_SESSION"]!
+        let made = Self.api("POST", "/chat/rooms", #"{"kind":"channel","name":"phone-calls"}"#, session: owner)
+        XCTAssertEqual(200, made.0, made.1)
+        let roomID = try XCTUnwrap((try JSONSerialization.jsonObject(with: Data(made.1.utf8)) as? [String: Any])?["id"] as? String)
+        let picture = try Self.upload(name: "site-plan.png", png: Self.onePixel, session: owner)
+        let said = Self.api("POST", "/chat/rooms/\(roomID)/messages", "{\"text\":\"\",\"file\":\"\(picture)\"}", session: owner)
+        XCTAssertEqual(200, said.0, said.1)
+        let start = Date().addingTimeInterval(30 * 60)
+        let ms = { (d: Date) in Int64(d.timeIntervalSince1970 * 1000) }
+        let event = Self.api("POST", "/calendar/events", "{\"summary\":\"Readiness check\",\"start\":\(ms(start)),\"end\":\(ms(start.addingTimeInterval(1800))),\"kind\":\"meeting\",\"call\":true,\"attendees\":[]}", session: owner)
+        XCTAssertEqual(200, event.0, event.1)
         app.buttons["makeKey"].tap()
-        XCTAssertTrue(app.buttons["tab-chat"].waitForExistence(timeout: 20))
+
+        // The Mail tab: the Join banner when the installation gives the
+        // event's call to the start page (an older one gives none: no banner).
+        XCTAssertTrue(app.buttons["needsYou"].waitForExistence(timeout: 20), "the Mail tab")
+        let today = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(Self.api("GET", "/today", session: owner).1.utf8)) as? [String: Any])
+        let next = (today["next"] as? [[String: Any]])?.first
+        let banner = app.descendants(matching: .any)["joinBanner"].firstMatch
+        if next?["call"] is String {
+            XCTAssertTrue(banner.waitForExistence(timeout: 20), "the Join banner; screen:\n\(app.debugDescription)")
+            XCTAssertTrue(app.buttons["joinCall"].exists, "Join")
+            attach(app, "join-banner")
+        } else {
+            XCTAssertFalse(banner.waitForExistence(timeout: 3), "a Join banner without a call")
+        }
+
+        // The calendar: the day as a timeline with Now; New event adds one.
+        app.buttons["tab-calendar"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["nowLine"].firstMatch.waitForExistence(timeout: 20), "the Now line; screen:\n\(app.debugDescription)")
+        XCTAssertTrue(app.staticTexts["daySummary"].exists, "the day's summary")
+        if Calendar.current.isDateInToday(start) {
+            XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Readiness check'")).firstMatch.waitForExistence(timeout: 20), "the event in the timeline")
+        }
+        attach(app, "calendar-day")
+        app.buttons["newEvent"].tap()
+        let eventTitle = app.textFields["eventTitle"]
+        XCTAssertTrue(eventTitle.waitForExistence(timeout: 10), "the New event sheet")
+        eventTitle.tap()
+        eventTitle.typeText("Depot inventory")
+        attach(app, "calendar-new")
+        app.buttons["eventSave"].tap()
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Depot inventory'")).firstMatch.waitForExistence(timeout: 20), app.staticTexts["eventError"].exists ? app.staticTexts["eventError"].label : "the new event; screen:\n\(app.debugDescription)")
+        attach(app, "calendar-saved")
+
+        // The room: its people in the header, the picture from Drive, the
+        // day it starts, one's own message on the trailing side.
         app.buttons["tab-chat"].tap()
         let channel = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'phone-calls'")).firstMatch
         XCTAssertTrue(channel.waitForExistence(timeout: 20), "the channel; screen:\n\(app.debugDescription)")
         channel.tap()
+        XCTAssertTrue(app.staticTexts["roomPeople"].waitForExistence(timeout: 20), "how many are in the room")
+        XCTAssertEqual("1 person", app.staticTexts["roomPeople"].label)
+        XCTAssertFalse(app.descendants(matching: .any)["e2eLock"].firstMatch.exists, "a lock on a plain room")
+        XCTAssertTrue(app.buttons["attach"].exists, "Attach")
+        let image = app.descendants(matching: .any).matching(NSPredicate(format: "(identifier == 'fileImage' OR identifier == 'fileRow') AND label CONTAINS 'site-plan.png'")).firstMatch
+        XCTAssertTrue(image.waitForExistence(timeout: 20), "the picture; screen:\n\(app.debugDescription)")
+        XCTAssertTrue(app.descendants(matching: .any)["fileImage"].firstMatch.waitForExistence(timeout: 20), "its thumbnail; screen:\n\(app.debugDescription)")
+        XCTAssertTrue(app.staticTexts["dayDivider"].exists && app.staticTexts["dayDivider"].label == "Today", "the Today divider")
+        let message = app.textFields["message"]
+        message.tap()
+        message.typeText("On my way")
+        app.buttons["sendChat"].tap()
+        let mine = app.descendants(matching: .any).matching(identifier: "own").containing(NSPredicate(format: "label == 'On my way'")).firstMatch
+        XCTAssertTrue(mine.waitForExistence(timeout: 20), "one's own message; screen:\n\(app.debugDescription)")
+        XCTAssertGreaterThan(mine.frame.maxX, app.frame.midX, "on the trailing side")
+        attach(app, "chat-room")
+
         let call = app.buttons["call"]
         XCTAssertTrue(call.waitForExistence(timeout: 10))
         call.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         // Natively: the phone joined and the media node answered its offer.
         XCTAssertTrue(app.staticTexts["answered"].waitForExistence(timeout: 40) || app.otherElements["answered"].exists, "the media node's answer; screen:\n\(app.debugDescription)")
         XCTAssertFalse(app.staticTexts["callError"].exists)
+        // The title with the time in the call and how many are in it.
+        XCTAssertEqual("phone-calls", app.staticTexts["callTitle"].label.replacingOccurrences(of: "# ", with: ""))
+        XCTAssertTrue(app.staticTexts["callElapsed"].waitForExistence(timeout: 20), "the timer")
+        XCTAssertTrue(app.staticTexts["callElapsed"].label.contains(":"), app.staticTexts["callElapsed"].label)
+        XCTAssertEqual("1 person", app.staticTexts["callPeople"].label)
+        XCTAssertTrue(app.descendants(matching: .any)["selfView"].firstMatch.exists, "oneself, small")
+        // Two more of the owner's devices join: one large, one in the strip.
+        var others: [String] = []
+        for _ in 0..<2 {
+            let joined = Self.api("POST", "/calls/rooms/\(roomID)/join", "{}", session: owner)
+            XCTAssertEqual(200, joined.0, joined.1)
+            others.append(try XCTUnwrap((try JSONSerialization.jsonObject(with: Data(joined.1.utf8)) as? [String: Any])?["session"] as? String))
+        }
+        XCTAssertTrue(app.descendants(matching: .any)["speakerTile"].firstMatch.waitForExistence(timeout: 30), "the one large; screen:\n\(app.debugDescription)")
+        XCTAssertTrue(app.descendants(matching: .any)["callStrip"].firstMatch.waitForExistence(timeout: 20), "the strip; screen:\n\(app.debugDescription)")
         app.buttons["mute"].tap()
         attach(app, "call")
+        app.buttons["hangUp"].tap()
+
+        // Calls: the call going on (the other devices are still in it) and the rooms to call in.
+        for s in others { _ = Self.api("POST", "/calls/sessions/\(s)/state", #"{"muted":true,"camera":false}"#, session: owner) }
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.buttons["tab-calls"].tap()
+        XCTAssertTrue(app.buttons["callRoom-\(roomID)"].waitForExistence(timeout: 20), "the room to call in; screen:\n\(app.debugDescription)")
+        XCTAssertTrue(app.buttons["liveCall-\(roomID)"].waitForExistence(timeout: 20), "the call going on; screen:\n\(app.debugDescription)")
+        attach(app, "calls")
+        for s in others { _ = Self.api("POST", "/calls/sessions/\(s)/leave", "{}", session: owner) }
+    }
+
+    /// A PNG of one pixel.
+    static let onePixel = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")!
+
+    /// A file into the owner's Drive (as the web uploads it); its id.
+    private static func upload(name: String, png: Data, session: String) throws -> String {
+        let started = api("POST", "/drive/uploads", "{\"name\":\"\(name)\",\"size\":\(png.count),\"mime\":\"image/png\",\"parent\":\"\"}", session: session)
+        let up = try XCTUnwrap((try JSONSerialization.jsonObject(with: Data(started.1.utf8)) as? [String: Any])?["id"] as? String, started.1)
+        let env = ProcessInfo.processInfo.environment
+        var r = URLRequest(url: URL(string: env["ORTUS_SERVER"]! + "/api/v1/drive/uploads/\(up)/parts/0")!)
+        r.httpMethod = "PUT"
+        r.httpBody = png
+        r.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
+        r.setValue("ortus", forHTTPHeaderField: "X-Requested-With")
+        r.setValue("Bearer \(session)", forHTTPHeaderField: "Authorization")
+        let done = DispatchSemaphore(value: 0)
+        URLSession.shared.dataTask(with: r) { _, _, _ in done.signal() }.resume()
+        done.wait()
+        let finished = api("POST", "/drive/uploads/\(up)/finish", "{}", session: session)
+        return try XCTUnwrap((try JSONSerialization.jsonObject(with: Data(finished.1.utf8)) as? [String: Any])?["id"] as? String, finished.1)
     }
 
     /// The owner's API, blocking (the test runner's thread).
@@ -332,6 +457,10 @@ final class WelcomeTests: XCTestCase {
         // Opening the room publishes this phone's keys.
         XCTAssertTrue(app.textFields["message"].waitForExistence(timeout: 30), "the sealed room; screen:\n\(app.debugDescription)")
         XCTAssertFalse(app.otherElements["locked"].exists, "the phone could not make its keys")
+        // The header's lock; no call and no Attach in an end-to-end room.
+        XCTAssertTrue(app.descendants(matching: .any)["e2eLock"].firstMatch.exists, "the lock in the header")
+        XCTAssertFalse(app.buttons["call"].exists, "a call in an end-to-end room")
+        XCTAssertFalse(app.buttons["attach"].exists, "Attach in an end-to-end room")
         // Recovery: not set up yet, so the phone sets it up and shows the key once.
         app.buttons["recoveryOpen"].tap()
         XCTAssertTrue(app.buttons["recoverySetUp"].waitForExistence(timeout: 20), "the recovery sheet; screen:\n\(app.debugDescription)")

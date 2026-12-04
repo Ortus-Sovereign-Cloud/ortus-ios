@@ -57,8 +57,11 @@ final class StoreScreenshots: XCTestCase {
         app.buttons["makeKey"].tap()
         XCTAssertTrue(app.buttons["tab-mail"].waitForExistence(timeout: 30))
 
-        // 1. Mail: the inbox, then a thread.
+        // 1. Mail: Needs you, then everything (the inbox), then a thread.
         app.buttons["tab-mail"].tap()
+        XCTAssertTrue(app.buttons["needsYou"].waitForExistence(timeout: 20), "Needs you")
+        shot(app, "0-needs-you")
+        app.buttons["everything"].tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Radio check'")).firstMatch.waitForExistence(timeout: 20), "the inbox")
         shot(app, "1-mail")
         // A conversation (three messages), not a calendar invitation: the
@@ -83,9 +86,24 @@ final class StoreScreenshots: XCTestCase {
         shot(app, "4-channel")
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
-        // 3. Calendar: the week.
+        // 3. Calendar: the day as a timeline.
         app.buttons["tab-calendar"].tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Readiness review' OR label CONTAINS 'Sandbag move' OR label CONTAINS 'Town hall'")).firstMatch.waitForExistence(timeout: 20))
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Readiness review' OR label CONTAINS 'Sandbag move' OR label CONTAINS 'Town hall'")).firstMatch.waitForExistence(timeout: 20))
         shot(app, "5-calendar")
+
+        // 4. Calls: the rooms to call in.
+        app.buttons["tab-calls"].tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'callRoom-'")).firstMatch.waitForExistence(timeout: 20))
+        shot(app, "6-calls")
+
+        // 5. Search, full screen: grouped results.
+        app.buttons["search"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let words = app.textFields["searchField"]
+        XCTAssertTrue(words.waitForExistence(timeout: 10))
+        words.tap()
+        words.typeText("flood\n")
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'hit-'")).firstMatch.waitForExistence(timeout: 20))
+        shot(app, "7-search")
+        app.buttons["closeSheet"].tap()
     }
 }
