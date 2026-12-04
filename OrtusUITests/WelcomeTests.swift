@@ -68,7 +68,7 @@ final class WelcomeTests: XCTestCase {
         XCTAssertTrue(app.textFields["reply"].waitForExistence(timeout: 10), "the thread opened")
         XCTAssertTrue(app.staticTexts["Anna Kowalska"].exists)
         attach(app, "u6-search-thread")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        back(app)
         // The words cleared: the recent searches, kept on the phone.
         let clear = app.buttons["Clear"].firstMatch
         XCTAssertTrue(words.waitForExistence(timeout: 10), "back in search")
@@ -97,7 +97,7 @@ final class WelcomeTests: XCTestCase {
         tap(app, "drive")
         XCTAssertTrue(app.navigationBars["Drive"].waitForExistence(timeout: 10), "the Drive section")
         attach(app, "u6-drive")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        back(app)
         XCTAssertTrue(app.navigationBars["More"].waitForExistence(timeout: 10), "back in More")
 
         // The Mail tab opens on Needs you: the flood plan Taras sent her to sign.
@@ -132,7 +132,7 @@ final class WelcomeTests: XCTestCase {
         attach(app, "thread")
 
         // Her reply is in Sent, with whom it went to.
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        back(app)
         // Back in the inbox (the screen slides back first).
         XCTAssertTrue(app.navigationBars["Inbox"].waitForExistence(timeout: 10), "back in the inbox")
         let folders = app.buttons["folders"]
@@ -179,7 +179,7 @@ final class WelcomeTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Signed."].waitForExistence(timeout: 20), app.staticTexts["note"].exists ? app.staticTexts["note"].label : "not signed")
 
         // Signing out ends the session; the phone signs her in again on its own.
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        back(app)
         tap(app, "signOut")
         XCTAssertTrue(app.buttons["withPhone"].waitForExistence(timeout: 20))
         app.buttons["withPhone"].tap()
@@ -352,7 +352,7 @@ final class WelcomeTests: XCTestCase {
 
         // Calls: the call going on (the other devices are still in it) and the rooms to call in.
         for s in others { _ = Self.api("POST", "/calls/sessions/\(s)/state", #"{"muted":true,"camera":false}"#, session: owner) }
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        back(app)
         app.buttons["tab-calls"].tap()
         XCTAssertTrue(app.buttons["callRoom-\(roomID)"].waitForExistence(timeout: 20), "the room to call in; screen:\n\(app.debugDescription)")
         XCTAssertTrue(app.buttons["liveCall-\(roomID)"].waitForExistence(timeout: 20), "the call going on; screen:\n\(app.debugDescription)")
@@ -731,6 +731,17 @@ final class WelcomeTests: XCTestCase {
         }
         XCTAssertTrue(element.exists, "\(id) is not on screen:\n\(app.debugDescription)")
         element.tap()
+    }
+
+    /// Back one screen: the navigation bar's back button (the first
+    /// button of a bar may be another screen's, under a sheet).
+    private func back(_ app: XCUIApplication) {
+        let button = app.navigationBars.buttons["BackButton"].firstMatch
+        if button.waitForExistence(timeout: 5), button.isHittable {
+            button.tap()
+        } else {
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+        }
     }
 
     private func attach(_ app: XCUIApplication, _ name: String) {
