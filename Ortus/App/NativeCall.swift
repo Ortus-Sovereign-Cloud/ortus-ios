@@ -24,6 +24,12 @@ final class NativeCall: NSObject, ObservableObject {
     @Published private(set) var speaker = true
     @Published private(set) var remotes: [Remote] = []
     @Published private(set) var local: RTCVideoTrack?
+    /// When the call started (the server's), for the timer.
+    @Published private(set) var startedAt: Date?
+    /// How many people are in it, one's self too.
+    @Published private(set) var people = 1
+    /// Whose session is speaking (from the audio levels), else who last did.
+    @Published private(set) var talking: String?
 
     private let client: Client
     private let room: String
@@ -42,6 +48,9 @@ final class NativeCall: NSObject, ObservableObject {
     private var videos: [String: [String: RTCVideoTrack]] = [:]
     private let joiner = CallParts.Joiner()
     private var reporting: Task<Void, Never>?
+    private var listening: Task<Void, Never>?
+    /// Others' audio tracks (by track id): whose session each is.
+    private var voices: [String: String] = [:]
 
     init(client: Client, room: String) {
         self.client = client
@@ -60,7 +69,16 @@ final class NativeCall: NSObject, ObservableObject {
                 let joined = try await client.joinCall(room: room)
                 session = joined.session
                 info = joined.call
+                refresh()
                 try await connect(joined.ice_servers ?? [])
+                // Who speaks: the audio levels, about once a second.
+                listening = Task { [weak self] in
+                    while !Task.isCancelled {
+                        try? await Task.sleep(nanoseconds: 800_000_000)
+                        guard let self else { return }
+                        await self.listen()
+                    }
+                }
                 // The session stays while reported; others' names come back.
                 reporting = Task { [weak self] in
                     while !Task.isCancelled {
@@ -148,6 +166,24 @@ final class NativeCall: NSObject, ObservableObject {
         } catch {}
     }
 
+    /// The loudest of the others (their inbound audio's level), shown large.
+    private func listen() async {
+        guard let peer = pc else { return }
+        let report: RTCStatisticsReport = await withCheckedContinuation { k in
+            peer.statistics { k.resume(returning: $0) }
+        }
+        var levels: [String: Double] = [:]
+        for stat in report.statistics.values where stat.type == "inbound-rtp" {
+            guard (stat.values["kind"] as? String) == "audio",
+                  let track = stat.values["trackIdentifier"] as? String,
+                  let who = voices[track],
+                  let level = (stat.values["audioLevel"] as? NSNumber)?.doubleValue else { continue }
+            levels[who] = max(levels[who] ?? 0, level)
+        }
+        let next = CallClock.speaker(levels: levels, current: talking, everyone: remotes.map(\.id))
+        if next != talking { talking = next }
+    }
+
     /// Everyone else, by name, with their video where there is one.
     private func refresh(_ extra: String? = nil) {
         let me = session
@@ -159,6 +195,9 @@ final class NativeCall: NSObject, ObservableObject {
             let camera = info.map { $0.camera(of: s, mids: mine.keys) } ?? CallInfo.first(mine.keys)
             return Remote(id: s, name: info?.name(of: s) ?? "…", video: camera.flatMap { mine[$0] })
         }
+        startedAt = info?.startDate ?? startedAt
+        people = max(1, info?.peopleCount ?? 1)
+        if talking == nil || !remotes.contains(where: { $0.id == talking }) { talking = remotes.first?.id }
     }
 
     func toggleMute() {
@@ -208,6 +247,7 @@ final class NativeCall: NSObject, ObservableObject {
     /// Leaves the call (the node drops this session at once) and lets go of everything.
     func end() {
         reporting?.cancel()
+        listening?.cancel()
         if let s = session {
             let client = client
             Task.detached { try? await client.leaveCall(session: s) }
@@ -247,8 +287,10 @@ extension NativeCall: RTCPeerConnectionDelegate {
     nonisolated func peerConnection(_ peerConnection: RTCPeerConnection, didAdd rtpReceiver: RTCRtpReceiver, streams mediaStreams: [RTCMediaStream]) {
         guard let who = mediaStreams.first?.streamId else { return }
         let track = rtpReceiver.track as? RTCVideoTrack
+        let voice = (rtpReceiver.track as? RTCAudioTrack)?.trackId
         Task { @MainActor in
             if let track { self.videos[who, default: [:]][track.trackId] = track }
+            if let voice { self.voices[voice] = who }
             self.refresh(who)
         }
     }
