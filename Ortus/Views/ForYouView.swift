@@ -15,7 +15,9 @@ struct ForYouView: View {
     @State private var tasksLoaded = false
 
     var body: some View {
-        NavigationStack {
+        // Always opened inside another screen's stack (More, a place):
+        // a stack of its own there breaks going back.
+        Group {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(spacing: 8) {

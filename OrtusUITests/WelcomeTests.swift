@@ -358,6 +358,34 @@ final class WelcomeTests: XCTestCase {
         XCTAssertTrue(app.buttons["liveCall-\(roomID)"].waitForExistence(timeout: 20), "the call going on; screen:\n\(app.debugDescription)")
         attach(app, "calls")
         for s in others { _ = Self.api("POST", "/calls/sessions/\(s)/leave", "{}", session: owner) }
+
+        // Drive: a document opens from More and stays open. (It once
+        // reopened itself in a loop whenever More was drawn again, so a
+        // comment being typed was lost.) Then the comment is sent.
+        let doc = Self.api("POST", "/docs/documents", #"{"parent":"","name":"Site visit notes"}"#, session: owner)
+        XCTAssertEqual(200, doc.0, doc.1)
+        app.buttons["tab-more"].tap()
+        tap(app, "drive")
+        XCTAssertTrue(app.navigationBars["Drive"].waitForExistence(timeout: 10), "the Drive section")
+        let row = app.staticTexts["Site visit notes"]
+        XCTAssertTrue(row.waitForExistence(timeout: 20), "the document in Drive; screen:\n\(app.debugDescription)")
+        row.tap()
+        XCTAssertTrue(app.navigationBars["Site visit notes"].waitForExistence(timeout: 20), "the document opened; screen:\n\(app.debugDescription)")
+        let field = app.descendants(matching: .any)["comment"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "the comment box")
+        field.tap()
+        app.typeText("Check the north wall")
+        // The bell refreshes More meanwhile; the screen and the typing stay.
+        sleep(12)
+        XCTAssertTrue(app.navigationBars["Site visit notes"].exists, "the document closed or reopened; screen:\n\(app.debugDescription)")
+        XCTAssertEqual("Check the north wall", field.value as? String, "the comment being typed was lost (the screen was made again)")
+        app.buttons["sendComment"].tap()
+        XCTAssertTrue(app.staticTexts["Check the north wall"].waitForExistence(timeout: 20), "the comment sent; screen:\n\(app.debugDescription)")
+        attach(app, "drive-doc")
+        back(app)
+        XCTAssertTrue(app.navigationBars["Drive"].waitForExistence(timeout: 10), "back in Drive")
+        back(app)
+        XCTAssertTrue(app.navigationBars["More"].waitForExistence(timeout: 10), "back in More")
     }
 
     /// A PNG of one pixel.

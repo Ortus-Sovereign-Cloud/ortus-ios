@@ -355,9 +355,9 @@ struct ChatRoomView: View {
     private func threadLink(_ m: ChatMessage) -> some View {
         if root == nil {
             let n = m.replies ?? 0
-            NavigationLink {
-                ChatRoomView(room: room, title: title, root: m.id)
-            } label: {
+            // By value: the room is drawn again with every message, and a
+            // link that carries its screen would reopen the thread each time.
+            NavigationLink(value: RoomThread(room: room, title: title, root: m.id)) {
                 Text(n > 0 ? String(localized: "chat.replies \(n)") : String(localized: "chat.replyInThread")).font(.footnote)
             }
             .accessibilityIdentifier("thread-\(m.id)")
@@ -535,4 +535,11 @@ private struct FileInMessage: View {
         if let item = try? await client.item(file.id) { size = item.size }
         if file.isImage, let data = try? await client.thumbnail(file.id) { image = UIImage(data: data) }
     }
+}
+
+/// A thread in a room, opened from its message (see `opensPlaces`).
+struct RoomThread: Hashable {
+    let room: Room
+    let title: String
+    let root: String
 }

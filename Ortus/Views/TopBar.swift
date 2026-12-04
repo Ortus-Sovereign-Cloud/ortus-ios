@@ -122,6 +122,7 @@ extension View {
     /// Rows of places (search results, notifications) open here.
     func opensPlaces() -> some View {
         navigationDestination(for: Place.self) { PlaceView(place: $0) }
+            .navigationDestination(for: RoomThread.self) { ChatRoomView(room: $0.room, title: $0.title, root: $0.root) }
     }
 }
 

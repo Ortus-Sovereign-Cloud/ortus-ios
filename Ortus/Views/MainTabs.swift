@@ -155,6 +155,11 @@ private struct TabBarInset<Above: View>: ViewModifier {
     }
 }
 
+/// What More opens.
+enum MoreRoute: Hashable {
+    case drive, forYou, notifications, admin
+}
+
 /// MobileMore: every app, and signing out. Drive is here (the tab bar
 /// has Calls in its place).
 struct MoreView: View {
@@ -174,20 +179,23 @@ struct MoreView: View {
                     }
                 }
                 Section {
-                    NavigationLink {
-                        DriveRoot()
-                    } label: { Label("app.drive", systemImage: "folder") }
+                    // Links by value only: a link that carries its screen,
+                    // in a stack that also opens screens by value, rebuilds
+                    // what is open whenever More is drawn again (the bell
+                    // refreshes it), and a document from Drive reopened
+                    // itself in a loop.
+                    NavigationLink(value: MoreRoute.drive) { Label("app.drive", systemImage: "folder") }
                         .accessibilityIdentifier("drive")
                     // Tasks and approvals are switched off unless the installation turned them on.
                     if !model.appsOn.isDisjoint(with: ["tasks", "approvals"]) {
-                        NavigationLink { ForYouView() } label: { Label("foryou.title", systemImage: "checkmark.seal") }.accessibilityIdentifier("foryou")
+                        NavigationLink(value: MoreRoute.forYou) { Label("foryou.title", systemImage: "checkmark.seal") }.accessibilityIdentifier("foryou")
                     }
-                    NavigationLink { NotificationsView() } label: { Label("notify.title", systemImage: "bell") }
+                    NavigationLink(value: MoreRoute.notifications) { Label("notify.title", systemImage: "bell") }
                     Button { searching = true } label: { Label("search.title", systemImage: "magnifyingglass") }
                         .foregroundStyle(Theme.text)
                         .accessibilityIdentifier("moreSearch")
                     if model.me?.role == "admin" || model.me?.role == "owner" {
-                        NavigationLink { AdminView() } label: { Label("admin.title", systemImage: "shield") }.accessibilityIdentifier("admin")
+                        NavigationLink(value: MoreRoute.admin) { Label("admin.title", systemImage: "shield") }.accessibilityIdentifier("admin")
                     }
                 }
                 Section {
@@ -199,6 +207,14 @@ struct MoreView: View {
             .navigationTitle("tab.more")
             .topBar()
             .withTabBar(4)
+            .navigationDestination(for: MoreRoute.self) { route in
+                switch route {
+                case .drive: DriveRoot()
+                case .forYou: ForYouView()
+                case .notifications: NotificationsView()
+                case .admin: AdminView()
+                }
+            }
             .navigationDestination(for: DriveItem.self) { DriveItemView(item: $0) }
             .fullScreenCover(isPresented: $searching) { SearchView().environmentObject(model) }
             .task { await model.loadAppsOn() }

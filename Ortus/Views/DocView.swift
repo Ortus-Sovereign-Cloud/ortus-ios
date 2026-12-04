@@ -46,6 +46,7 @@ struct DocView: View {
                 }
                 .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
                 .accessibilityLabel(Text("thread.send"))
+                .accessibilityIdentifier("sendComment")
             }
             .padding(12)
         }
