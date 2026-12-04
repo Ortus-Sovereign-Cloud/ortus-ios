@@ -125,21 +125,34 @@ struct FloatingTabBar: View {
 }
 
 extension View {
-    /// The tab bar floating at the bottom of a tab's first screen, with
-    /// what goes just above it (the Join banner); the screen's content
-    /// scrolls under both.
-    func withTabBar<Above: View>(@ViewBuilder above: () -> Above) -> some View {
-        safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 0) {
-                above()
-                FloatingTabBar()
-            }
-            .padding(.horizontal, 12)
-            .padding(.bottom, 4)
-        }
+    /// The tab bar floating at the bottom of tab `tab`'s first screen,
+    /// with what goes just above it (the Join banner); the screen's content
+    /// scrolls under both. Only the open tab has it (the others stay made,
+    /// out of sight, and must not offer a second bar).
+    func withTabBar<Above: View>(_ tab: Int, @ViewBuilder above: () -> Above) -> some View {
+        modifier(TabBarInset(tab: tab, above: above()))
     }
 
-    func withTabBar() -> some View { withTabBar { EmptyView() } }
+    func withTabBar(_ tab: Int) -> some View { withTabBar(tab) { EmptyView() } }
+}
+
+private struct TabBarInset<Above: View>: ViewModifier {
+    @EnvironmentObject var model: AppModel
+    let tab: Int
+    let above: Above
+
+    func body(content: Content) -> some View {
+        content.safeAreaInset(edge: .bottom, spacing: 0) {
+            if model.tab == tab {
+                VStack(spacing: 0) {
+                    above
+                    FloatingTabBar()
+                }
+                .padding(.horizontal, 12)
+                .padding(.bottom, 4)
+            }
+        }
+    }
 }
 
 /// MobileMore: every app, and signing out. Drive is here (the tab bar
@@ -185,7 +198,7 @@ struct MoreView: View {
             .background(Theme.background)
             .navigationTitle("tab.more")
             .topBar()
-            .withTabBar()
+            .withTabBar(4)
             .navigationDestination(for: DriveItem.self) { DriveItemView(item: $0) }
             .fullScreenCover(isPresented: $searching) { SearchView().environmentObject(model) }
             .task { await model.loadAppsOn() }

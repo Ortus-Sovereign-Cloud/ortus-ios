@@ -40,7 +40,7 @@ struct CallsView: View {
             .background(Theme.background)
             .navigationTitle("app.calls")
             .topBar()
-            .withTabBar()
+            .withTabBar(2)
             .refreshable { await load() }
             .task { await load() }
             .onChange(of: model.tab) {

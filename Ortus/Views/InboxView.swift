@@ -77,7 +77,7 @@ struct InboxView: View {
                 }
             }
             .topBar()
-            .withTabBar {
+            .withTabBar(0) {
                 // The next call, when it starts within two hours (looked at again every half minute).
                 TimelineView(.periodic(from: .now, by: 30)) { context in
                     if let next = today?.joinable(now: context.date), let room = next.callRoom {

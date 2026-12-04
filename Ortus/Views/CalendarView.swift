@@ -60,7 +60,7 @@ struct CalendarView: View {
             }
             .background(Theme.background)
             .topBar()
-            .withTabBar {
+            .withTabBar(3) {
                 HStack {
                     Spacer()
                     Button { creating = true } label: {

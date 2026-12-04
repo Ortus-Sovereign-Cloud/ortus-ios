@@ -58,7 +58,7 @@ struct ChatsView: View {
             .background(Theme.background)
             .navigationTitle("app.chat")
             .topBar()
-            .withTabBar()
+            .withTabBar(1)
             .navigationDestination(for: Room.self) { ChannelView(room: $0, title: data?.title($0) ?? $0.name) }
             .opensPlaces()
             .refreshable { await load() }
