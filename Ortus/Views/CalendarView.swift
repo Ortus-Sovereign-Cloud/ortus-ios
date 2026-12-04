@@ -18,7 +18,7 @@ struct CalendarView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(day.formatted(.dateTime.month(.wide).year())).font(.subheadline).foregroundStyle(Theme.text2)
+                    Text(day.formatted(.dateTime.month(.wide).year())).font(.subheadline).foregroundStyle(Theme.muted)
                     Text(day.formatted(.dateTime.weekday(.wide))).font(.largeTitle.bold()).foregroundStyle(Theme.text)
                     HStack(spacing: 6) {
                         ForEach(week, id: \.self) { d in
@@ -40,7 +40,7 @@ struct CalendarView: View {
                         }
                     }
                     if events.isEmpty {
-                        Text("calendar.free").foregroundStyle(Theme.text2)
+                        Text("calendar.free").foregroundStyle(Theme.muted)
                     }
                     ForEach(events) { e in EventCard(event: e) { await answer(e, $0) } }
                 }
@@ -48,6 +48,7 @@ struct CalendarView: View {
             }
             .background(Theme.background)
             .topBar()
+            .withTabBar()
             .refreshable { await load() }
             .task { await load() }
         }
@@ -77,11 +78,11 @@ struct EventCard: View {
                 Text(event.startDate.formatted(date: .omitted, time: .shortened))
                 Text(event.endDate.formatted(date: .omitted, time: .shortened))
             }
-            .font(.footnote).foregroundStyle(Theme.text2).frame(width: 52, alignment: .trailing)
+            .font(.footnote).foregroundStyle(Theme.muted).frame(width: 52, alignment: .trailing)
             VStack(alignment: .leading, spacing: 6) {
                 Text(event.summary).font(.headline).foregroundStyle(Theme.text)
                 if let place = event.location, !place.isEmpty {
-                    Text(place).font(.subheadline).foregroundStyle(Theme.text2)
+                    Text(place).font(.subheadline).foregroundStyle(Theme.muted)
                 }
                 if event.waiting {
                     HStack(spacing: 8) {

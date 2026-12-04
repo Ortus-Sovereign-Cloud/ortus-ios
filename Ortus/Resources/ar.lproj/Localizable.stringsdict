@@ -74,5 +74,77 @@
 			<string>فشل %lld صندوق بريد</string>
 		</dict>
 	</dict>
+	<key>people.count %lld</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>zero</key>
+			<string>لا أحد</string>
+			<key>one</key>
+			<string>شخص واحد</string>
+			<key>two</key>
+			<string>شخصان</string>
+			<key>few</key>
+			<string>%lld أشخاص</string>
+			<key>many</key>
+			<string>%lld شخصًا</string>
+			<key>other</key>
+			<string>%lld شخص</string>
+		</dict>
+	</dict>
+	<key>needs.comments %lld</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>zero</key>
+			<string>لا تعليقات لك</string>
+			<key>one</key>
+			<string>تعليق واحد لك</string>
+			<key>two</key>
+			<string>تعليقان لك</string>
+			<key>few</key>
+			<string>%lld تعليقات لك</string>
+			<key>many</key>
+			<string>%lld تعليقًا لك</string>
+			<key>other</key>
+			<string>%lld تعليق لك</string>
+		</dict>
+	</dict>
+	<key>calendar.meetings %lld</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>zero</key>
+			<string>لا اجتماعات</string>
+			<key>one</key>
+			<string>اجتماع واحد</string>
+			<key>two</key>
+			<string>اجتماعان</string>
+			<key>few</key>
+			<string>%lld اجتماعات</string>
+			<key>many</key>
+			<string>%lld اجتماعًا</string>
+			<key>other</key>
+			<string>%lld اجتماع</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

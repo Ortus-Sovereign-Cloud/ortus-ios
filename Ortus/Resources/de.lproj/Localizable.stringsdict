@@ -50,5 +50,53 @@
 			<string>%lld Postfächer fehlgeschlagen</string>
 		</dict>
 	</dict>
+	<key>people.count %lld</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Person</string>
+			<key>other</key>
+			<string>%lld Personen</string>
+		</dict>
+	</dict>
+	<key>needs.comments %lld</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Kommentar für Sie</string>
+			<key>other</key>
+			<string>%lld Kommentare für Sie</string>
+		</dict>
+	</dict>
+	<key>calendar.meetings %lld</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Besprechung</string>
+			<key>other</key>
+			<string>%lld Besprechungen</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

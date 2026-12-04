@@ -390,7 +390,7 @@ private struct VerificationSheet: View {
                     ProgressView()
                 }
                 if let note {
-                    Text(note).font(.footnote).foregroundStyle(.red).accessibilityIdentifier("verifyNote")
+                    Text(note).font(.footnote).foregroundStyle(Theme.red).accessibilityIdentifier("verifyNote")
                 }
             }
             .padding(24)

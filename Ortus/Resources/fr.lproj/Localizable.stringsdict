@@ -50,5 +50,53 @@
 			<string>%lld boîtes en échec</string>
 		</dict>
 	</dict>
+	<key>people.count %lld</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld personne</string>
+			<key>other</key>
+			<string>%lld personnes</string>
+		</dict>
+	</dict>
+	<key>needs.comments %lld</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld commentaire pour vous</string>
+			<key>other</key>
+			<string>%lld commentaires pour vous</string>
+		</dict>
+	</dict>
+	<key>calendar.meetings %lld</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld réunion</string>
+			<key>other</key>
+			<string>%lld réunions</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

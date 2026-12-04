@@ -21,7 +21,7 @@ struct CallView: View {
                     CallScreen(call: NativeCall(client: client, room: room), leave: { dismiss() })
                 } else {
                     VStack(spacing: 12) {
-                        Text("error.generic").foregroundStyle(Theme.text2)
+                        Text("error.generic").foregroundStyle(Theme.muted)
                         Button("call.hangUp") { dismiss() }
                     }
                 }
@@ -60,14 +60,14 @@ private struct CallScreen: View {
     private var screen: some View {
         VStack(spacing: 12) {
             if let error = call.error {
-                Text(error).font(.footnote).foregroundStyle(.red).accessibilityIdentifier("callError")
+                Text(error).font(.footnote).foregroundStyle(Theme.red).accessibilityIdentifier("callError")
             }
             Text(call.connected ? "call.connected" : call.answered ? "call.connecting" : "call.joining")
-                .font(.footnote).foregroundStyle(Theme.text2)
+                .font(.footnote).foregroundStyle(Theme.muted)
                 .accessibilityIdentifier(call.answered ? "answered" : "joining")
             ZStack(alignment: .bottomTrailing) {
                 if call.remotes.isEmpty {
-                    Text("call.alone").foregroundStyle(Theme.text2).frame(maxWidth: .infinity, maxHeight: .infinity)
+                    Text("call.alone").foregroundStyle(Theme.muted).frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     let columns = call.remotes.count == 1 ? [GridItem(.flexible())] : [GridItem(.flexible()), GridItem(.flexible())]
                     ScrollView {

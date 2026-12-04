@@ -25,11 +25,11 @@ struct AdminView: View {
                 Section {
                     HStack(spacing: 14) {
                         Image(systemName: failed.isEmpty ? "checkmark" : "exclamationmark")
-                            .font(.title3.bold()).foregroundStyle(failed.isEmpty ? Theme.teal : .orange)
+                            .font(.title3.bold()).foregroundStyle(failed.isEmpty ? Theme.teal : Theme.orange)
                             .frame(width: 44, height: 44).background(Theme.surface2, in: RoundedRectangle(cornerRadius: 12))
                         VStack(alignment: .leading) {
                             Text(failed.isEmpty ? "admin.normal" : "admin.needs").font(.headline).foregroundStyle(Theme.text)
-                            Text("admin.things \(failed.count)").font(.subheadline).foregroundStyle(Theme.text2)
+                            Text("admin.things \(failed.count)").font(.subheadline).foregroundStyle(Theme.muted)
                         }
                     }
                 }
@@ -37,14 +37,14 @@ struct AdminView: View {
             if !failed.isEmpty {
                 Section("admin.needsYou") {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("admin.migration").font(.caption).foregroundStyle(Theme.text2)
+                        Text("admin.migration").font(.caption).foregroundStyle(Theme.muted)
                         Text("admin.failed \(failed.count)").font(.headline).foregroundStyle(Theme.text)
                         Button("admin.askOwners") { Task { await ask() } }.accessibilityIdentifier("askOwners")
                     }
                     ForEach(failed) { a in
                         VStack(alignment: .leading, spacing: 6) {
                             Text(a.login).foregroundStyle(Theme.text)
-                            Text(a.error ?? "").font(.caption).foregroundStyle(.orange)
+                            Text(a.error ?? "").font(.caption).foregroundStyle(Theme.orange)
                             HStack {
                                 SecureField("admin.newPassword", text: Binding(get: { passwords[a.id] ?? "" }, set: { passwords[a.id] = $0 }))
                                     .accessibilityIdentifier("password-\(a.login)")
@@ -61,7 +61,7 @@ struct AdminView: View {
                 TextField("share.address", text: $inviteEmail).textInputAutocapitalization(.never).keyboardType(.emailAddress)
                 Button("admin.inviteButton") { Task { await invite() } }.disabled(!inviteEmail.contains("@") || inviteName.isEmpty)
             }
-            if let note { Text(note).foregroundStyle(Theme.text2).accessibilityIdentifier("note") }
+            if let note { Text(note).foregroundStyle(Theme.muted).accessibilityIdentifier("note") }
         }
         .scrollContentBackground(.hidden)
         .background(Theme.background)

@@ -22,7 +22,7 @@ struct ForYouView: View {
                         tab("foryou.approvals \(reviews.count)", !showTasks) { showTasks = false }
                         tab("foryou.tasks \(tasks.filter { !$0.done }.count)", showTasks) { showTasks = true }
                     }
-                    if let note { Text(note).font(.callout).foregroundStyle(Theme.text2).accessibilityIdentifier("note") }
+                    if let note { Text(note).font(.callout).foregroundStyle(Theme.muted).accessibilityIdentifier("note") }
                     if showTasks {
                         ListStatus(failure: tasksFailure, isEmpty: tasksLoaded && tasks.isEmpty, empty: "foryou.noTasks") { await load() }
                         ForEach(tasks) { t in TaskRow(task: t) { await toggle(t) } }
@@ -95,10 +95,10 @@ private struct Card: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(review.signs ? "foryou.sign" : "foryou.approve").font(.caption.bold()).foregroundStyle(.orange)
+            Text(review.signs ? "foryou.sign" : "foryou.approve").font(.caption.bold()).foregroundStyle(Theme.orange)
             Text(review.name ?? "").font(.headline).foregroundStyle(Theme.text)
             if let step = review.current {
-                Text("foryou.step \(step.n) \(review.steps.count)").font(.subheadline).foregroundStyle(Theme.text2)
+                Text("foryou.step \(step.n) \(review.steps.count)").font(.subheadline).foregroundStyle(Theme.muted)
             }
             HStack(spacing: 4) {
                 ForEach(review.steps, id: \.n) { s in
@@ -134,7 +134,7 @@ private struct TaskRow: View {
                 Image(systemName: task.done ? "checkmark.square.fill" : "square").font(.title3).foregroundStyle(task.done ? Theme.teal : Theme.text)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(task.title).foregroundStyle(Theme.text).strikethrough(task.done)
-                    if let p = task.projectName { Text(p).font(.caption).foregroundStyle(Theme.text2) }
+                    if let p = task.projectName { Text(p).font(.caption).foregroundStyle(Theme.muted) }
                 }
                 Spacer()
             }

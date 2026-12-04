@@ -20,13 +20,13 @@ struct WelcomeView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("welcome.seeTitle").font(.subheadline.bold()).foregroundStyle(Theme.text)
                 Text("welcome.seeYes").font(.subheadline).foregroundStyle(Theme.teal)
-                Text("welcome.seeNo").font(.subheadline).foregroundStyle(Theme.text2)
+                Text("welcome.seeNo").font(.subheadline).foregroundStyle(Theme.muted)
             }
             .padding(16).frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.line))
             if let error = model.error {
-                Text(error).foregroundStyle(.red).font(.callout).accessibilityIdentifier("error")
+                Text(error).foregroundStyle(Theme.red).font(.callout).accessibilityIdentifier("error")
             }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -39,7 +39,7 @@ struct WelcomeView: View {
             .buttonStyle(.borderedProminent).clipShape(RoundedRectangle(cornerRadius: 16))
             .disabled(model.busy)
             .accessibilityIdentifier("makeKey")
-            Text("welcome.lost").font(.footnote).foregroundStyle(Theme.text2).frame(maxWidth: .infinity)
+            Text("welcome.lost").font(.footnote).foregroundStyle(Theme.muted).frame(maxWidth: .infinity)
                 .multilineTextAlignment(.center)
         }
         .padding(24)
@@ -65,7 +65,7 @@ private struct Step: View {
             .frame(width: 32, height: 32)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline).foregroundStyle(Theme.text)
-                Text(detail).font(.subheadline).foregroundStyle(Theme.text2)
+                Text(detail).font(.subheadline).foregroundStyle(Theme.muted)
             }
         }
     }

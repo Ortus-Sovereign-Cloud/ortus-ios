@@ -65,7 +65,7 @@ struct JoinView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("join.confirm \(URL(string: link.server).map { ($0.host ?? link.server) + ($0.port.map { ":\($0)" } ?? "") } ?? link.server)")
                         .font(.headline).foregroundStyle(Theme.text)
-                    Text("join.confirmLead").font(.subheadline).foregroundStyle(Theme.text2)
+                    Text("join.confirmLead").font(.subheadline).foregroundStyle(Theme.muted)
                     HStack {
                         Button("join.continue") { model.confirmLink() }.buttonStyle(.borderedProminent).accessibilityIdentifier("confirmLink")
                         Button("compose.cancel") { model.confirming = nil }
@@ -75,7 +75,7 @@ struct JoinView: View {
                 .background(Theme.surface2, in: RoundedRectangle(cornerRadius: 14))
             }
             Text("join.title").font(.largeTitle.bold()).foregroundStyle(Theme.text)
-            Text("join.lead").foregroundStyle(Theme.text2)
+            Text("join.lead").foregroundStyle(Theme.muted)
             TextField("join.server", text: $server)
                 .textContentType(.URL).keyboardType(server.contains("@") ? .emailAddress : .URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                 .padding(12).background(Theme.surface2, in: RoundedRectangle(cornerRadius: 12))
@@ -113,7 +113,7 @@ struct JoinView: View {
                     .onSubmit { if totp.filter(\.isNumber).count >= 6 { Task { await model.signInWithCode(totp) } } }
             }
             if let error = model.error {
-                Text(error).foregroundStyle(.red).font(.callout).accessibilityIdentifier("error")
+                Text(error).foregroundStyle(Theme.red).font(.callout).accessibilityIdentifier("error")
             }
             Spacer()
             if !withPassword {

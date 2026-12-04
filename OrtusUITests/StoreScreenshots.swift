@@ -55,10 +55,10 @@ final class StoreScreenshots: XCTestCase {
         app.buttons["confirmLink"].tap()
         XCTAssertTrue(app.buttons["makeKey"].waitForExistence(timeout: 30))
         app.buttons["makeKey"].tap()
-        XCTAssertTrue(app.tabBars.buttons["Mail"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.buttons["tab-mail"].waitForExistence(timeout: 30))
 
         // 1. Mail: the inbox, then a thread.
-        app.tabBars.buttons["Mail"].tap()
+        app.buttons["tab-mail"].tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Radio check'")).firstMatch.waitForExistence(timeout: 20), "the inbox")
         shot(app, "1-mail")
         // A conversation (three messages), not a calendar invitation: the
@@ -74,7 +74,7 @@ final class StoreScreenshots: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         // 2. Chat: the channels, then one.
-        app.tabBars.buttons["Chat"].tap()
+        app.buttons["tab-chat"].tap()
         let channel = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'flood-response'")).firstMatch
         XCTAssertTrue(channel.waitForExistence(timeout: 20))
         shot(app, "3-chat")
@@ -84,7 +84,7 @@ final class StoreScreenshots: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         // 3. Calendar: the week.
-        app.tabBars.buttons["Calendar"].tap()
+        app.buttons["tab-calendar"].tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Readiness review' OR label CONTAINS 'Sandbag move' OR label CONTAINS 'Town hall'")).firstMatch.waitForExistence(timeout: 20))
         shot(app, "5-calendar")
     }

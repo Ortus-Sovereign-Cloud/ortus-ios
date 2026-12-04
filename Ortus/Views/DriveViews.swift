@@ -1,23 +1,24 @@
 import OrtusKit
 import SwiftUI
 
-/// MobileDrive: one's folders and files; a file's share sheet.
-struct DriveView: View {
-    @EnvironmentObject var model: AppModel
+/// MobileDrive: one's folders and files (under More); a file's share sheet.
+struct DriveRoot: View {
+    var body: some View {
+        FolderView(parent: nil, title: String(localized: "app.drive"))
+    }
+}
+
+/// What an item opens: a folder, a document to read, any other file to share.
+struct DriveItemView: View {
+    let item: DriveItem
 
     var body: some View {
-        NavigationStack {
-            FolderView(parent: nil, title: String(localized: "app.drive"))
-                .topBar()
-                .navigationDestination(for: DriveItem.self) { item in
-                    if item.isFolder {
-                        FolderView(parent: item.id, title: item.name)
-                    } else if item.mime == "application/vnd.ortus.doc" {
-                        DocView(doc: item.id)
-                    } else {
-                        ShareView(item: item)
-                    }
-                }
+        if item.isFolder {
+            FolderView(parent: item.id, title: item.name)
+        } else if item.mime == "application/vnd.ortus.doc" {
+            DocView(doc: item.id)
+        } else {
+            ShareView(item: item)
         }
     }
 }
@@ -37,18 +38,18 @@ struct FolderView: View {
                 NavigationLink(value: item) {
                     HStack(spacing: 12) {
                         Image(systemName: item.isFolder ? "folder.fill" : "doc.fill")
-                            .foregroundStyle(item.isFolder ? Theme.accent : Theme.text2).frame(width: 32)
+                            .foregroundStyle(item.isFolder ? Theme.accent : Theme.muted).frame(width: 32)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.name).foregroundStyle(Theme.text).lineLimit(1)
                             HStack(spacing: 6) {
                                 if let d = item.modified { Text(d.formatted(.dateTime.day().month(.abbreviated))) }
                                 if !item.isFolder, let size = item.size { Text(ByteCountFormatter.string(fromByteCount: size, countStyle: .file)) }
                             }
-                            .font(.caption).foregroundStyle(Theme.text2)
+                            .font(.caption).foregroundStyle(Theme.muted)
                         }
                         if let label = item.label {
                             Spacer()
-                            Text(label).font(.caption).foregroundStyle(.orange)
+                            Text(label).font(.caption).foregroundStyle(Theme.orange)
                         }
                     }
                 }
@@ -92,7 +93,7 @@ struct ShareView: View {
                             .frame(width: 32, height: 32).background(Theme.accent.opacity(0.85), in: RoundedRectangle(cornerRadius: 8))
                         Text(h.name ?? h.email ?? "").foregroundStyle(Theme.text)
                         Spacer()
-                        Text(h.role ?? "").font(.caption).foregroundStyle(Theme.text2)
+                        Text(h.role ?? "").font(.caption).foregroundStyle(Theme.muted)
                     }
                 }
                 HStack {
@@ -106,14 +107,14 @@ struct ShareView: View {
                     Text(url).font(.footnote.monospaced()).foregroundStyle(Theme.accent).lineLimit(1)
                     if let until = shares?.link?.expiresAt {
                         Text("share.until \(Date(timeIntervalSince1970: Double(until) / 1000).formatted(date: .abbreviated, time: .omitted))")
-                            .font(.caption).foregroundStyle(.orange)
+                            .font(.caption).foregroundStyle(Theme.orange)
                     }
                     Button("share.copy") { UIPasteboard.general.string = url; note = String(localized: "share.copied") }
                 } else {
                     Button("share.makeLink") { Task { await link() } }
                 }
             }
-            if let note { Text(note).foregroundStyle(Theme.text2).accessibilityIdentifier("note") }
+            if let note { Text(note).foregroundStyle(Theme.muted).accessibilityIdentifier("note") }
         }
         .scrollContentBackground(.hidden)
         .background(Theme.background)

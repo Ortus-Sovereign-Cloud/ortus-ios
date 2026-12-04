@@ -12,7 +12,7 @@ struct ListStatus: View {
     var body: some View {
         if let failure {
             VStack(alignment: .leading, spacing: 8) {
-                Text(failure).foregroundStyle(.red)
+                Text(failure).foregroundStyle(Theme.red)
                 Button("list.tryAgain") { Task { await retry() } }
                     .buttonStyle(.bordered)
                     .accessibilityIdentifier("tryAgain")
@@ -22,7 +22,7 @@ struct ListStatus: View {
             // VoiceOver says it when it appears, not only when it is reached.
             .onAppear { AccessibilityNotification.Announcement(failure).post() }
         } else if isEmpty {
-            Text(empty).foregroundStyle(Theme.text2)
+            Text(empty).foregroundStyle(Theme.muted)
                 .listRowBackground(Color.clear)
                 .accessibilityIdentifier("listEmpty")
         }

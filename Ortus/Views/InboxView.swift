@@ -38,17 +38,17 @@ struct InboxView: View {
                 }
                 }
                 if let error {
-                    Text(error).foregroundStyle(.red)
+                    Text(error).foregroundStyle(Theme.red)
                 }
                 if let note {
-                    Text(note).font(.callout).foregroundStyle(Theme.text2).listRowBackground(Color.clear).accessibilityIdentifier("note")
+                    Text(note).font(.callout).foregroundStyle(Theme.muted).listRowBackground(Color.clear).accessibilityIdentifier("note")
                 }
                 ForEach(emails) { e in
                     NavigationLink(value: e.threadId) { Row(email: e, sent: folder == .sent) }
                         .listRowBackground(Theme.background)
                 }
                 if emails.isEmpty && error == nil {
-                    Text("inbox.empty").foregroundStyle(Theme.text2).listRowBackground(Color.clear)
+                    Text("inbox.empty").foregroundStyle(Theme.muted).listRowBackground(Color.clear)
                 }
             }
             .listStyle(.plain)
@@ -86,6 +86,7 @@ struct InboxView: View {
                 }
             }
             .topBar()
+            .withTabBar()
             .navigationDestination(for: String.self) { ThreadView(threadID: $0) }
             .refreshable { await load() }
             .task { await load() }
@@ -150,9 +151,9 @@ private struct Row: View {
                     if sent, let state = email.deliveryState {
                         Text(state == "failed" ? "delivery.failed" : "delivery.trying")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(state == "failed" ? Color.red : Color.orange)
+                            .foregroundStyle(state == "failed" ? Theme.red : Theme.orange)
                     }
-                    Text(when(email.date)).font(.footnote).foregroundStyle(Theme.text2)
+                    Text(when(email.date)).font(.footnote).foregroundStyle(Theme.muted)
                 }
                 Text(email.subject).font(.subheadline).foregroundStyle(Theme.text).lineLimit(1)
             }

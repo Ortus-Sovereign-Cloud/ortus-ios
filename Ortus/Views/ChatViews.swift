@@ -34,11 +34,11 @@ struct ChatsView: View {
                                     Text(data?.title(room) ?? room.name).font(.body.bold()).foregroundStyle(Theme.text).lineLimit(1)
                                     if room.federated == true {
                                         Text("chat.external").font(.caption).padding(.horizontal, 6).padding(.vertical, 2)
-                                            .foregroundStyle(.orange).background(Color.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 6))
+                                            .foregroundStyle(Theme.orange).background(Theme.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 6))
                                     }
                                 }
                                 if let topic = room.topic, !topic.isEmpty {
-                                    Text(topic).font(.subheadline).foregroundStyle(Theme.text2).lineLimit(1)
+                                    Text(topic).font(.subheadline).foregroundStyle(Theme.muted).lineLimit(1)
                                 }
                             }
                             Spacer()
@@ -56,6 +56,7 @@ struct ChatsView: View {
             .background(Theme.background)
             .navigationTitle("app.chat")
             .topBar()
+            .withTabBar()
             .navigationDestination(for: Room.self) { ChannelView(room: $0, title: data?.title($0) ?? $0.name) }
             .refreshable { await load() }
             .task { await load() }
@@ -122,8 +123,8 @@ struct ChatRoomView: View {
     var body: some View {
         if unavailable {
             VStack(spacing: 12) {
-                Image(systemName: "lock.fill").font(.largeTitle).foregroundStyle(Theme.text2).accessibilityHidden(true)
-                Text("chat.locked").multilineTextAlignment(.center).foregroundStyle(Theme.text2)
+                Image(systemName: "lock.fill").font(.largeTitle).foregroundStyle(Theme.muted).accessibilityHidden(true)
+                Text("chat.locked").multilineTextAlignment(.center).foregroundStyle(Theme.muted)
             }
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -145,11 +146,11 @@ struct ChatRoomView: View {
     private var chat: some View {
         VStack(spacing: 0) {
             if sealed {
-                Label("chat.sealed", systemImage: "lock.fill").font(.caption).foregroundStyle(Theme.text2).padding(.top, 8)
+                Label("chat.sealed", systemImage: "lock.fill").font(.caption).foregroundStyle(Theme.muted).padding(.top, 8)
                 if !unverifiedDevices.isEmpty {
                     // Tapped: the devices, each to verify.
                     Button { showingUnverified = true } label: {
-                        Text("⚠ \(String(localized: "chat.unverified \(unverifiedDevices.count)"))").font(.caption).foregroundStyle(.orange)
+                        Text("⚠ \(String(localized: "chat.unverified \(unverifiedDevices.count)"))").font(.caption).foregroundStyle(Theme.orange)
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint(Text("chat.unverifiedHint"))
@@ -168,7 +169,7 @@ struct ChatRoomView: View {
                 }
             }
             if let note {
-                Text(note).font(.footnote).foregroundStyle(Theme.text2).padding(.horizontal, 12).accessibilityIdentifier("chatNote")
+                Text(note).font(.footnote).foregroundStyle(Theme.muted).padding(.horizontal, 12).accessibilityIdentifier("chatNote")
             }
             HStack(spacing: 8) {
                 TextField(root == nil ? String(localized: "chat.message \(title)") : String(localized: "chat.replyInThread"), text: $text, axis: .vertical)
@@ -232,16 +233,16 @@ struct ChatRoomView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
                     Text(name).font(.subheadline.bold()).foregroundStyle(Theme.text)
-                    Text(m.date.formatted(date: .omitted, time: .shortened)).font(.caption).foregroundStyle(Theme.text2)
+                    Text(m.date.formatted(date: .omitted, time: .shortened)).font(.caption).foregroundStyle(Theme.muted)
                 }
                 if let shownText {
                     Text(shownText).foregroundStyle(Theme.text).accessibilityIdentifier("opened")
                 } else {
-                    Text("chat.cannotOpen").font(.subheadline).foregroundStyle(Theme.text2).accessibilityIdentifier("cannotOpen")
+                    Text("chat.cannotOpen").font(.subheadline).foregroundStyle(Theme.muted).accessibilityIdentifier("cannotOpen")
                 }
                 // Its room key came from the backup, not from the sender.
                 if sealed, (texts[m.id] ?? nil)?.fromBackup == true {
-                    Text("chat.fromBackup").font(.caption).foregroundStyle(Theme.text2).accessibilityIdentifier("fromBackup")
+                    Text("chat.fromBackup").font(.caption).foregroundStyle(Theme.muted).accessibilityIdentifier("fromBackup")
                 }
                 if root == nil {
                     let n = m.replies ?? 0

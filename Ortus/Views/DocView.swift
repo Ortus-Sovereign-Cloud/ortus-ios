@@ -14,15 +14,15 @@ struct DocView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    if let label = text?.label { Text(label).font(.caption.bold()).foregroundStyle(.orange) }
+                    if let label = text?.label { Text(label).font(.caption.bold()).foregroundStyle(Theme.orange) }
                     Text(text?.now ?? "").foregroundStyle(Theme.text).textSelection(.enabled)
                     if !comments.isEmpty {
                         Text("doc.comments").font(.headline).foregroundStyle(Theme.text).accessibilityAddTraits(.isHeader)
                         ForEach(comments.filter { $0.resolved != true }) { c in
                             VStack(alignment: .leading, spacing: 4) {
-                                if let q = c.quote, !q.isEmpty { Text("“\(q)”").font(.caption).foregroundStyle(Theme.text2) }
+                                if let q = c.quote, !q.isEmpty { Text("“\(q)”").font(.caption).foregroundStyle(Theme.muted) }
                                 Text(c.body).foregroundStyle(Theme.text)
-                                Text(c.author ?? "").font(.caption).foregroundStyle(Theme.text2)
+                                Text(c.author ?? "").font(.caption).foregroundStyle(Theme.muted)
                             }
                             .padding(12).frame(maxWidth: .infinity, alignment: .leading)
                             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))

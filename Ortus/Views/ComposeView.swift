@@ -25,7 +25,7 @@ struct ComposeView: View {
         NavigationStack {
             Form {
                 if loaded && identities.isEmpty {
-                    Section { Text("compose.noAddress").foregroundStyle(.red).accessibilityIdentifier("noAddress") }
+                    Section { Text("compose.noAddress").foregroundStyle(Theme.red).accessibilityIdentifier("noAddress") }
                 }
                 if identities.count > 1 {
                     Picker("compose.from", selection: $from) {
@@ -39,7 +39,7 @@ struct ComposeView: View {
                             Text(address).foregroundStyle(Theme.text)
                             Spacer()
                             Button { to.removeAll { $0 == address } } label: { Image(systemName: "xmark.circle.fill") }
-                                .buttonStyle(.plain).foregroundStyle(Theme.text2)
+                                .buttonStyle(.plain).foregroundStyle(Theme.muted)
                                 .accessibilityLabel(Text("compose.removeRecipient \(address)"))
                         }
                     }
@@ -52,7 +52,7 @@ struct ComposeView: View {
                         Button { add(s.email) } label: {
                             VStack(alignment: .leading) {
                                 Text(s.shown).foregroundStyle(Theme.text)
-                                Text(s.email).font(.caption).foregroundStyle(Theme.text2)
+                                Text(s.email).font(.caption).foregroundStyle(Theme.muted)
                             }
                         }
                     }
@@ -61,7 +61,7 @@ struct ComposeView: View {
                     TextField("compose.subject", text: $subject).accessibilityIdentifier("subject")
                     TextField("compose.message", text: $text, axis: .vertical).lineLimit(6...).accessibilityIdentifier("message")
                 }
-                if let error { Text(error).foregroundStyle(.red).accessibilityIdentifier("error") }
+                if let error { Text(error).foregroundStyle(Theme.red).accessibilityIdentifier("error") }
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)

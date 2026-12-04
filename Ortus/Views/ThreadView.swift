@@ -18,10 +18,10 @@ struct ThreadView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     if let first = emails.first {
                         Text(first.subject).font(.title2.bold()).foregroundStyle(Theme.text).accessibilityAddTraits(.isHeader)
-                        Text("thread.count \(emails.count)").font(.subheadline).foregroundStyle(Theme.text2)
+                        Text("thread.count \(emails.count)").font(.subheadline).foregroundStyle(Theme.muted)
                     }
                     ForEach(emails) { e in Message(email: e, answer: { await answer(e, $0) }) }
-                    if let note { Text(note).font(.callout).foregroundStyle(Theme.text2).accessibilityIdentifier("note") }
+                    if let note { Text(note).font(.callout).foregroundStyle(Theme.muted).accessibilityIdentifier("note") }
                 }
                 .padding(16)
             }
@@ -101,7 +101,7 @@ private struct Message: View {
                     }
                 }
                 Spacer()
-                Text(when(email.date)).font(.footnote).foregroundStyle(Theme.text2)
+                Text(when(email.date)).font(.footnote).foregroundStyle(Theme.muted)
             }
             Text(email.ortusText ?? email.preview ?? "").foregroundStyle(Theme.text)
             if let invite = email.ortusInvite, invite.method == "REQUEST", !invite.cancelled {
@@ -114,9 +114,9 @@ private struct Message: View {
                         let to = d.recipient ?? ""
                         switch d.state {
                         case "sent": Label(String(localized: "delivery.done \(to)"), systemImage: "checkmark").foregroundStyle(Theme.teal)
-                        case "bounced": Label(String(localized: "delivery.notDone \(to)"), systemImage: "xmark").foregroundStyle(.red)
-                        case "deferred": Label(String(localized: "delivery.retrying \(to)"), systemImage: "clock").foregroundStyle(.orange)
-                        default: Label(String(localized: "delivery.sendingTo \(to)"), systemImage: "paperplane").foregroundStyle(Theme.text2)
+                        case "bounced": Label(String(localized: "delivery.notDone \(to)"), systemImage: "xmark").foregroundStyle(Theme.red)
+                        case "deferred": Label(String(localized: "delivery.retrying \(to)"), systemImage: "clock").foregroundStyle(Theme.orange)
+                        default: Label(String(localized: "delivery.sendingTo \(to)"), systemImage: "paperplane").foregroundStyle(Theme.muted)
                         }
                     }
                 }
@@ -145,7 +145,7 @@ private struct Invitation: View {
                     Text(invite.summary).font(.headline).foregroundStyle(Theme.text)
                     if let s = invite.start, let e = invite.end {
                         Text("\(Date(timeIntervalSince1970: Double(s) / 1000).formatted(date: .omitted, time: .shortened))–\(Date(timeIntervalSince1970: Double(e) / 1000).formatted(date: .omitted, time: .shortened))")
-                            .font(.subheadline).foregroundStyle(Theme.text2)
+                            .font(.subheadline).foregroundStyle(Theme.muted)
                     }
                 }
             }

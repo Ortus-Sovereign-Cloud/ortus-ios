@@ -15,11 +15,11 @@ struct NotificationsView: View {
             ForEach(items) { n in
                 PlaceLink(place: Place(path: n.path ?? "/" + n.app)) {
                     HStack(alignment: .top, spacing: 12) {
-                        Image(systemName: icon(n.kind)).foregroundStyle(n.kind == "alert" ? .red : Theme.accent).frame(width: 28)
+                        Image(systemName: icon(n.kind)).foregroundStyle(n.kind == "alert" ? Theme.red : Theme.accent).frame(width: 28)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(n.title).font(.body.weight(n.read ? .regular : .semibold)).foregroundStyle(Theme.text)
-                            if let d = n.detail, !d.isEmpty { Text(d).font(.subheadline).foregroundStyle(Theme.text2) }
-                            Text(n.date.formatted(.relative(presentation: .named))).font(.caption).foregroundStyle(Theme.text2)
+                            if let d = n.detail, !d.isEmpty { Text(d).font(.subheadline).foregroundStyle(Theme.muted) }
+                            Text(n.date.formatted(.relative(presentation: .named))).font(.caption).foregroundStyle(Theme.muted)
                         }
                     }
                 }
@@ -83,7 +83,7 @@ struct SearchView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         // A chat message's title is its room (none for a direct one).
                         Text(h.title.isEmpty ? (h.meta?.from ?? "") : h.title).foregroundStyle(Theme.text)
-                        if let s = h.snippet, !s.isEmpty { Text(s).font(.subheadline).foregroundStyle(Theme.text2).lineLimit(2) }
+                        if let s = h.snippet, !s.isEmpty { Text(s).font(.subheadline).foregroundStyle(Theme.muted).lineLimit(2) }
                         Text(appName(h.app)).font(.caption).foregroundStyle(Theme.accent)
                     }
                 }

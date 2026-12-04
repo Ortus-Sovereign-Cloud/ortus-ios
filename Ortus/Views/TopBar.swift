@@ -28,9 +28,9 @@ private struct TopBar: ViewModifier {
                             .overlay(alignment: .topTrailing) {
                                 if model.unread > 0 {
                                     Text(model.unread > 99 ? "99+" : model.unread.formatted())
-                                        .font(.caption2.bold()).foregroundStyle(.white)
+                                        .font(.caption2.bold()).foregroundStyle(Theme.background)
                                         .padding(.horizontal, 5).padding(.vertical, 1)
-                                        .background(Color(red: 1, green: 0.48, blue: 0.43), in: Capsule())
+                                        .background(Theme.red, in: Capsule())
                                         .fixedSize()
                                         .offset(x: 10, y: -8)
                                 }
@@ -202,16 +202,16 @@ private struct EventView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide))).font(.headline).foregroundStyle(Theme.text2)
+                Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide))).font(.headline).foregroundStyle(Theme.muted)
                 if let failure {
-                    Text(failure).foregroundStyle(.red)
+                    Text(failure).foregroundStyle(Theme.red)
                     Button("list.tryAgain") { Task { await load() } }.buttonStyle(.bordered)
                 }
                 // The event itself; a repeat's (whose id may differ) is
                 // among the day's.
                 let shown = (events ?? []).filter { $0.id == id }
                 ForEach(shown.isEmpty ? events ?? [] : shown) { e in EventCard(event: e) { await answer(e, $0) } }
-                if events?.isEmpty == true { Text("search.gone").foregroundStyle(Theme.text2) }
+                if events?.isEmpty == true { Text("search.gone").foregroundStyle(Theme.muted) }
             }
             .padding(16)
         }

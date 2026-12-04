@@ -35,8 +35,8 @@ final class WelcomeTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["welcome"].waitForExistence(timeout: 20))
         attach(app, "s3.2-welcome")
         app.buttons["makeKey"].tap()
-        XCTAssertTrue(app.tabBars.buttons["More"].waitForExistence(timeout: 20), app.staticTexts["error"].exists ? app.staticTexts["error"].label : "no tab bar")
-        app.tabBars.buttons["More"].tap()
+        XCTAssertTrue(app.buttons["tab-more"].waitForExistence(timeout: 20), app.staticTexts["error"].exists ? app.staticTexts["error"].label : "no tab bar")
+        app.buttons["tab-more"].tap()
         XCTAssertTrue(app.staticTexts["iryna@ministry.example"].waitForExistence(timeout: 10))
 
         // U6: the bell at the top counts what is unread (the flood plan
@@ -74,14 +74,21 @@ final class WelcomeTests: XCTestCase {
         app.buttons["closeSheet"].tap()
         for _ in 0..<80 where unread() > 0 { usleep(250_000) }
         XCTAssertEqual(0, unread(), "the bell still counts after reading")
-        // The sections are named as on the web: Drive, not Files.
-        XCTAssertFalse(app.tabBars.buttons["Files"].exists, "a tab named Files")
-        app.tabBars.buttons["Drive"].tap()
+        // The floating tab bar: Mail, Chat, Calls, Calendar, More; Drive
+        // (named as on the web, not Files) is under More.
+        for tab in ["tab-mail", "tab-chat", "tab-calls", "tab-calendar", "tab-more"] {
+            XCTAssertTrue(app.buttons[tab].exists, "\(tab); screen:\n\(app.debugDescription)")
+        }
+        XCTAssertFalse(app.buttons["tab-drive"].exists, "a Drive tab")
+        XCTAssertTrue(app.buttons["tab-more"].isSelected, "More is the open tab")
+        tap(app, "drive")
         XCTAssertTrue(app.navigationBars["Drive"].waitForExistence(timeout: 10), "the Drive section")
         attach(app, "u6-drive")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.navigationBars["More"].waitForExistence(timeout: 10), "back in More")
 
         // Her inbox: Anna's mail; the thread; a quick reply goes out.
-        app.tabBars.buttons["Mail"].tap()
+        app.buttons["tab-mail"].tap()
         // The inbox's tabs in words, not their keys.
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Important'")).firstMatch.waitForExistence(timeout: 20), "the Important tab")
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'inbox.'")).firstMatch.exists, "a tab shows its key")
@@ -139,7 +146,7 @@ final class WelcomeTests: XCTestCase {
         attach(app, "compose-sent")
 
         // S1.9: she signs the flood plan on her phone, with its key.
-        app.tabBars.buttons["More"].tap()
+        app.buttons["tab-more"].tap()
         tap(app, "foryou")
         XCTAssertTrue(app.staticTexts["Flood response plan 2026"].waitForExistence(timeout: 20))
         attach(app, "s1.9-approvals")
@@ -151,7 +158,7 @@ final class WelcomeTests: XCTestCase {
         tap(app, "signOut")
         XCTAssertTrue(app.buttons["withPhone"].waitForExistence(timeout: 20))
         app.buttons["withPhone"].tap()
-        XCTAssertTrue(app.tabBars.buttons["More"].waitForExistence(timeout: 20), app.staticTexts["error"].exists ? app.staticTexts["error"].label : "not back in")
+        XCTAssertTrue(app.buttons["tab-more"].waitForExistence(timeout: 20), app.staticTexts["error"].exists ? app.staticTexts["error"].label : "not back in")
     }
 
     /// An invitation page on the phone hands the app its link
@@ -234,8 +241,8 @@ final class WelcomeTests: XCTestCase {
         URLSession.shared.dataTask(with: room) { _, _, _ in made.signal() }.resume()
         made.wait()
         app.buttons["makeKey"].tap()
-        XCTAssertTrue(app.tabBars.buttons["Chat"].waitForExistence(timeout: 20))
-        app.tabBars.buttons["Chat"].tap()
+        XCTAssertTrue(app.buttons["tab-chat"].waitForExistence(timeout: 20))
+        app.buttons["tab-chat"].tap()
         let channel = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'phone-calls'")).firstMatch
         XCTAssertTrue(channel.waitForExistence(timeout: 20), "the channel; screen:\n\(app.debugDescription)")
         channel.tap()
@@ -317,8 +324,8 @@ final class WelcomeTests: XCTestCase {
         confirmLink(app)
         XCTAssertTrue(app.buttons["makeKey"].waitForExistence(timeout: 30), "not signed in; screen:\n\(app.debugDescription)")
         app.buttons["makeKey"].tap()
-        XCTAssertTrue(app.tabBars.buttons["Chat"].waitForExistence(timeout: 20))
-        app.tabBars.buttons["Chat"].tap()
+        XCTAssertTrue(app.buttons["tab-chat"].waitForExistence(timeout: 20))
+        app.buttons["tab-chat"].tap()
         let channel = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'sealed-plans'")).firstMatch
         XCTAssertTrue(channel.waitForExistence(timeout: 20), "the room; screen:\n\(app.debugDescription)")
         channel.tap()
@@ -490,8 +497,8 @@ final class WelcomeTests: XCTestCase {
         app.buttons["Continue"].tap()
         XCTAssertTrue(app.buttons["makeKey"].waitForExistence(timeout: 20))
         app.buttons["makeKey"].tap()
-        XCTAssertTrue(app.tabBars.buttons["More"].waitForExistence(timeout: 20))
-        app.tabBars.buttons["More"].tap()
+        XCTAssertTrue(app.buttons["tab-more"].waitForExistence(timeout: 20))
+        app.buttons["tab-more"].tap()
         tap(app, "admin")
         // The import fails on its own; pull to look again until it shows.
         let ask = app.buttons["askOwners"]

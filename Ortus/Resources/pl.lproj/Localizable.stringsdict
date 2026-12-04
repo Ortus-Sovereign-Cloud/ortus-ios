@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>people.count %lld</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld osoba</string>
+			<key>few</key>
+			<string>%lld osoby</string>
+			<key>many</key>
+			<string>%lld osób</string>
+			<key>other</key>
+			<string>%lld osoby</string>
+		</dict>
+	</dict>
+	<key>needs.comments %lld</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld komentarz dla Ciebie</string>
+			<key>few</key>
+			<string>%lld komentarze dla Ciebie</string>
+			<key>many</key>
+			<string>%lld komentarzy dla Ciebie</string>
+			<key>other</key>
+			<string>%lld komentarza dla Ciebie</string>
+		</dict>
+	</dict>
+	<key>calendar.meetings %lld</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld spotkanie</string>
+			<key>few</key>
+			<string>%lld spotkania</string>
+			<key>many</key>
+			<string>%lld spotkań</string>
+			<key>other</key>
+			<string>%lld spotkania</string>
+		</dict>
+	</dict>
+</dict>
+</plist>
