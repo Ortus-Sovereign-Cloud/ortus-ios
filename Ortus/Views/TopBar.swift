@@ -10,9 +10,10 @@ extension View {
 private struct TopBar: ViewModifier {
     @EnvironmentObject var model: AppModel
     @State private var open: Sheet?
+    @State private var searching = false
 
     enum Sheet: Identifiable {
-        case search, notices
+        case notices
         var id: Self { self }
     }
 
@@ -20,7 +21,7 @@ private struct TopBar: ViewModifier {
         content
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button { open = .search } label: { Image(systemName: "magnifyingglass") }
+                    Button { searching = true } label: { Image(systemName: "magnifyingglass") }
                         .accessibilityLabel(Text("search.title"))
                         .accessibilityIdentifier("search")
                     Button { open = .notices } label: {
@@ -46,7 +47,6 @@ private struct TopBar: ViewModifier {
                 NavigationStack {
                     Group {
                         switch sheet {
-                        case .search: SearchView()
                         case .notices: NotificationsView()
                         }
                     }
@@ -58,6 +58,7 @@ private struct TopBar: ViewModifier {
                 }
                 .environmentObject(model)
             }
+            .fullScreenCover(isPresented: $searching) { SearchView().environmentObject(model) }
     }
 }
 

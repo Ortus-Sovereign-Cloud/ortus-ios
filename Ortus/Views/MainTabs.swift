@@ -130,7 +130,7 @@ extension View {
     /// scrolls under both.
     func withTabBar<Above: View>(@ViewBuilder above: () -> Above) -> some View {
         safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 10) {
+            VStack(spacing: 0) {
                 above()
                 FloatingTabBar()
             }
@@ -146,6 +146,7 @@ extension View {
 /// has Calls in its place).
 struct MoreView: View {
     @EnvironmentObject var model: AppModel
+    @State private var searching = false
 
     var body: some View {
         NavigationStack {
@@ -169,7 +170,9 @@ struct MoreView: View {
                         NavigationLink { ForYouView() } label: { Label("foryou.title", systemImage: "checkmark.seal") }.accessibilityIdentifier("foryou")
                     }
                     NavigationLink { NotificationsView() } label: { Label("notify.title", systemImage: "bell") }
-                    NavigationLink { SearchView() } label: { Label("search.title", systemImage: "magnifyingglass") }
+                    Button { searching = true } label: { Label("search.title", systemImage: "magnifyingglass") }
+                        .foregroundStyle(Theme.text)
+                        .accessibilityIdentifier("moreSearch")
                     if model.me?.role == "admin" || model.me?.role == "owner" {
                         NavigationLink { AdminView() } label: { Label("admin.title", systemImage: "shield") }.accessibilityIdentifier("admin")
                     }
@@ -184,6 +187,7 @@ struct MoreView: View {
             .topBar()
             .withTabBar()
             .navigationDestination(for: DriveItem.self) { DriveItemView(item: $0) }
+            .fullScreenCover(isPresented: $searching) { SearchView().environmentObject(model) }
             .task { await model.loadAppsOn() }
         }
     }
