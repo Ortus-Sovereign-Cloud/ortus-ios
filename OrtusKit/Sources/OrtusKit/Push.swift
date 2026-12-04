@@ -59,14 +59,14 @@ public enum Push {
         return items.first { $0.name == "room" }?.value.flatMap { $0.isEmpty ? nil : $0 }
     }
 
-    /// Which tab a notification's path opens: 0 Mail, 1 Chat, 2 Calendar,
-    /// 3 Drive, 4 More.
+    /// Which tab a notification's path opens: 0 Mail, 1 Chat, 2 Calls,
+    /// 3 Calendar, 4 More (Drive, documents, approvals and the rest).
     public static func tab(for path: String?) -> Int {
         let p = path ?? ""
         if p.hasPrefix("/mail") { return 0 }
-        if p.hasPrefix("/chat") || p.hasPrefix("/calls") { return 1 }
-        if p.hasPrefix("/calendar") { return 2 }
-        if p.hasPrefix("/drive") || p.hasPrefix("/docs") { return 3 }
+        if p.hasPrefix("/chat") { return 1 }
+        if p.hasPrefix("/calls") { return 2 }
+        if p.hasPrefix("/calendar") { return 3 }
         return 4
     }
 }

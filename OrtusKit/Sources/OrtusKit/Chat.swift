@@ -74,7 +74,12 @@ public struct ChatMessage: Decodable, Equatable, Identifiable {
     public let sealed: JSONValue?
     /// How many replies its thread has (a room's messages only).
     public let replies: Int?
+    /// A Drive file it carries.
+    public let file: ChatFile?
     public var date: Date { Date(timeIntervalSince1970: Double(at) / 1000) }
+    /// The words to show: none when they only repeat the file's name
+    /// (a file sent without words).
+    public var shownText: String { file.map { $0.name == text ? "" : text } ?? text }
 
     /// The message as the end-to-end library opens it: id, sender, thread and sealed.
     public func sealedJSON() -> String {
@@ -83,6 +88,47 @@ public struct ChatMessage: Decodable, Equatable, Identifiable {
         if let sealed { o["sealed"] = sealed }
         let data = (try? JSONEncoder().encode(JSONValue.object(o))) ?? Data("{}".utf8)
         return String(decoding: data, as: UTF8.self)
+    }
+}
+
+/// A Drive file in a message, by its id (an image shows its thumbnail).
+public struct ChatFile: Decodable, Equatable, Hashable {
+    public let id: String
+    public let name: String
+    public let mime: String?
+    public var isImage: Bool { mime?.hasPrefix("image/") == true }
+    /// What its kind is called on its badge ("PDF", "XLSX").
+    public var badge: String {
+        let ext = name.split(separator: ".").count > 1 ? String(name.split(separator: ".").last ?? "") : ""
+        return String(ext.prefix(4)).uppercased()
+    }
+}
+
+/// A room with its members (GET /chat/rooms/:room).
+public struct RoomDetail: Decodable {
+    public struct Member: Decodable, Equatable {
+        public let id: String
+        public let state: String?
+        public let role: String?
+    }
+    public let id: String?
+    public let members: [Member]?
+    public let encrypted: Bool?
+    /// The people in it: those who joined (all, if none say so).
+    public var people: Int {
+        let all = members ?? []
+        let joined = all.filter { $0.state == "join" }
+        return joined.isEmpty ? all.count : joined.count
+    }
+}
+
+/// Where a day starts among messages in time order: the indexes of the
+/// first message of each day.
+public enum ChatDays {
+    public static func starts(_ dates: [Date], calendar: Calendar = .current) -> Set<Int> {
+        var out = Set<Int>()
+        for (i, d) in dates.enumerated() where i == 0 || !calendar.isDate(d, inSameDayAs: dates[i - 1]) { out.insert(i) }
+        return out
     }
 }
 
@@ -108,6 +154,21 @@ extension Client {
     public func messages(in room: String, thread: String? = nil) async throws -> Messages {
         let query = thread.map { "?thread=" + ($0.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? $0) } ?? ""
         return try await call("GET", "/chat/rooms/\(room)/messages" + query)
+    }
+
+    /// A room and its members.
+    public func room(_ id: String) async throws -> RoomDetail {
+        try await call("GET", "/chat/rooms/\(id.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? id)")
+    }
+
+    /// A Drive file into a room, as a message (never into an end-to-end
+    /// room: the link would be in the clear).
+    public func sayFile(_ file: String, in room: String, thread: String? = nil) async throws {
+        if isSealed(room) { throw SealedRoom(room: room) }
+        struct Sent: Decodable { let id: String? }
+        var body: [String: Any] = ["text": "", "file": file, "client_id": UUID().uuidString]
+        if let thread { body["thread"] = thread }
+        let _: Sent = try await call("POST", "/chat/rooms/\(room)/messages", json: body)
     }
 
     public func say(_ text: String, in room: String, thread: String? = nil) async throws {

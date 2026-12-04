@@ -29,11 +29,24 @@ public struct CallSession: Decodable, Equatable, Sendable {
 }
 
 public struct CallInfo: Decodable, Equatable, Sendable {
-    public struct Person: Decodable, Equatable, Sendable { public let name: String }
+    public struct Person: Decodable, Equatable, Sendable {
+        public let name: String
+        public init(name: String) { self.name = name }
+    }
     public let id: String
     public let room: String
     public let sessions: [CallSession]
     public let people: [String: Person]
+    /// When the call started (ms).
+    public let startedAt: Int64?
+
+    public init(id: String, room: String, sessions: [CallSession], people: [String: Person], startedAt: Int64? = nil) {
+        (self.id, self.room, self.sessions, self.people, self.startedAt) = (id, room, sessions, people, startedAt)
+    }
+
+    /// How many people are in it (one person on two devices is one).
+    public var peopleCount: Int { Set(sessions.map(\.user)).count }
+    public var startDate: Date? { startedAt.map { Date(timeIntervalSince1970: Double($0) / 1000) } }
 
     /// The name of whoever a session (a remote stream's id) belongs to.
     public func name(of session: String) -> String? {
@@ -51,6 +64,46 @@ public struct CallInfo: Decodable, Equatable, Sendable {
     /// The lowest mid, by number.
     public static func first(_ mids: some Collection<String>) -> String? {
         mids.min { (Int($0) ?? .max, $0) < (Int($1) ?? .max, $1) }
+    }
+}
+
+/// A call going on in a room one is in (GET /calls/live).
+public struct LiveCall: Decodable, Equatable, Identifiable, Sendable {
+    public struct Who: Decodable, Equatable, Sendable {
+        public let id: String
+        public let name: String
+    }
+    public let room: String
+    public let name: String?
+    public let kind: String?
+    public let startedAt: Int64?
+    public let people: [Who]?
+    public var id: String { room }
+    public var startDate: Date? { startedAt.map { Date(timeIntervalSince1970: Double($0) / 1000) } }
+}
+
+/// The call screen's arithmetic.
+public enum CallClock {
+    /// Time in the call as a clock: "4:05", "24:18", "1:02:03".
+    public static func elapsed(_ seconds: Int) -> String {
+        let s = max(0, seconds)
+        let (h, m, r) = (s / 3600, (s % 3600) / 60, s % 60)
+        return h > 0 ? String(format: "%d:%02d:%02d", h, m, r) : String(format: "%d:%02d", m, r)
+    }
+
+    /// Who is shown large: whoever speaks loudest above `threshold`; else
+    /// whoever was (still in the call); else the first.
+    public static func speaker(levels: [String: Double], current: String?, everyone: [String], threshold: Double = 0.05) -> String? {
+        let loudest = levels.filter { everyone.contains($0.key) && $0.value >= threshold }.max { ($0.value, $1.key) < ($1.value, $0.key) }
+        if let loudest { return loudest.key }
+        if let current, everyone.contains(current) { return current }
+        return everyone.first
+    }
+
+    /// The strip under the speaker: the first `room` people, and how many more.
+    public static func strip<T>(_ people: [T], room: Int = 2) -> (shown: [T], more: Int) {
+        if people.count <= room + 1 { return (people, 0) }
+        return (Array(people.prefix(room)), people.count - room)
     }
 }
 
@@ -79,6 +132,13 @@ extension Client {
         struct Answer: Decodable { let call: CallInfo }
         let a: Answer = try await call("POST", "/calls/sessions/\(safe(session))/state", json: ["muted": muted, "camera": camera])
         return a.call
+    }
+
+    /// The calls going on in rooms one is in.
+    public func liveCalls() async throws -> [LiveCall] {
+        struct Answer: Decodable { let live: [LiveCall] }
+        let a: Answer = try await call("GET", "/calls/live")
+        return a.live
     }
 
     public func leaveCall(session: String) async throws {

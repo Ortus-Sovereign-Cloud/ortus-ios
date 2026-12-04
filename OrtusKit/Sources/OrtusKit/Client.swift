@@ -88,11 +88,27 @@ public final class Client: @unchecked Sendable {
     public func call<T: Decodable>(_ method: String, _ path: String, json: [String: Any]? = nil, as: T.Type = T.self) async throws -> T {
         let body = try json.map { try JSONSerialization.data(withJSONObject: $0) }
         let (status, data) = try await transport.send(request(method, path, body: body))
-        guard (200..<300).contains(status) else {
-            let e = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
-            let error = e?["error"] as? [String: Any] ?? e ?? [:]
-            throw APIError(status: status, code: error["code"] as? String ?? "http_\(status)", message: error["message"] as? String ?? "")
-        }
+        guard (200..<300).contains(status) else { throw Self.failure(status, data) }
         return try JSONDecoder().decode(T.self, from: data.isEmpty ? Data("{}".utf8) : data)
+    }
+
+    /// Calls the API with bytes, not JSON: a file's part going up, a
+    /// thumbnail coming down. Gives the answer's bytes.
+    public func bytes(_ method: String, _ path: String, body: Data? = nil, type: String = "application/octet-stream") async throws -> Data {
+        var r = request(method, path)
+        if let body {
+            r.setValue(type, forHTTPHeaderField: "Content-Type")
+            r.httpBody = body
+        }
+        let (status, data) = try await transport.send(r)
+        guard (200..<300).contains(status) else { throw Self.failure(status, data) }
+        return data
+    }
+
+    /// The installation's error, as it said it.
+    static func failure(_ status: Int, _ data: Data) -> APIError {
+        let e = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        let error = e?["error"] as? [String: Any] ?? e ?? [:]
+        return APIError(status: status, code: error["code"] as? String ?? "http_\(status)", message: error["message"] as? String ?? "")
     }
 }

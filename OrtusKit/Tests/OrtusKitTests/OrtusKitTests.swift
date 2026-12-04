@@ -363,10 +363,13 @@ final class PushTests: XCTestCase {
     }
 
     func testOpensTheRightTab() {
+        // Mail, Chat, Calls, Calendar, More (Drive is under More).
         XCTAssertEqual(0, Push.tab(for: "/mail?thread=t1"))
         XCTAssertEqual(1, Push.tab(for: "/chat?room=r1"))
-        XCTAssertEqual(2, Push.tab(for: "/calendar"))
-        XCTAssertEqual(3, Push.tab(for: "/drive"))
+        XCTAssertEqual(2, Push.tab(for: "/calls?room=r1"))
+        XCTAssertEqual(3, Push.tab(for: "/calendar"))
+        XCTAssertEqual(4, Push.tab(for: "/drive"))
+        XCTAssertEqual(4, Push.tab(for: "/docs?doc=d1"))
         XCTAssertEqual(4, Push.tab(for: "/approvals"))
         XCTAssertEqual(4, Push.tab(for: nil))
     }
