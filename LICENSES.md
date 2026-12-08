@@ -146,7 +146,7 @@ The app is MIT OR Apache-2.0. Apple's system frameworks (SwiftUI, Foundation, Cr
 | serde_bytes | 0.11.19 | MIT OR Apache-2.0 |
 | serde_core | 1.0.229 | MIT OR Apache-2.0 |
 | serde_html_form | 0.4.1 | MIT |
-| serde_json | 1.0.154 | MIT OR Apache-2.0 |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 |
 | serde_path_to_error | 0.1.20 | MIT OR Apache-2.0 |
 | serdect | 0.4.3 | Apache-2.0 OR MIT |
 | serde | 1.0.229 | MIT OR Apache-2.0 |
